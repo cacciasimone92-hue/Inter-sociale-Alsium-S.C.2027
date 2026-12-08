@@ -358,7 +358,17 @@ sync();
 sbC.url = "https://" + "xslxcaeidnzheknaraaq" + ".supabase.co";
 sbC.key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzbHhjYWVsZG56aGVrbmFyYWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDUwMDgsImV4cCI6MjExMjIyMTAwOH0.SHHMkgaUY9v3DJQTcT8-0FRhxyi3P0xHe7llBCiDEP0";
 sync();
-  
+  var spAtleta = '';
+$('a-sp').addEventListener('change', function () {
+  spAtleta = $('a-sp').value;
+});
+var prevDrawAtleta = draw;
+draw = function () {
+  prevDrawAtleta();
+  if (spAtleta) $('a-sp').value = spAtleta;
+};
+draw();
+
 </script>
 </body>
 </html>
