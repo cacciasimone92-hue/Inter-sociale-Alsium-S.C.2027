@@ -151,37 +151,79 @@
         <div class="legend"><b>LEGENDA:</b> N=Orata | M=Mormora | G=Grongo | O=Ombrina | SU=Sughero | MI=Mirro | GR=Grugnitore | T=Tracina | B=Boga | ME=Menola | S=Sarago | SA=Salpa | OC=Occhiata | SE=Serra | X=Spigola | L=Leccia S. | SR=Serpe | R=Razza</div>
       </div>
     </section>
-
-foto'; return; }
+return; }
 esito.textContent = 'Invio in corso...';
 try {
 const { blob, dataUrl } = await comprimi(file);
 if (sb.active) {
 const url = await sb.upload('catture-live', ${pin}_${Date.now()}.jpg, blob);
-await sb.insert('catture', [{ atleta_id: atleta.id, specie, cm: 0, foto_url: url, stato:'in_attesa' }]);
+await sb.insert('catture', [{ atleta_id: 
+    specie:$('manual-specie').value, cm:Number($('manual-cm').value), stato:'validata'};
+try {
+if (sb.active) { await sb.insert('catture',[row]); await syncFromSupabase(); }
+else { state.catture.unshift({id:String(Date.now()),...row}); saveLocal(); renderAll(); }
+$('manual-cm').value = '';
+} catch (err) { alert(err.message); }
+}
+async function aggiungiAtleta(e) {
+e.preventDefault();
+const row = {pin:$('new-pin').value.trim(), nome:$('new-nome').value.trim().toUpperCase(), societa:$('new-societa').value.trim().toUpperCase()};
+try {
+if (sb.active) { await sb.insert('atleti',[row]); await syncFromSupabase(); }
+else { state.atleti.push({id:String(Date.now()),...row}); saveLocal(); renderAll(); }
+e.target.reset();
+} catch (err) { alert(err.message); }
+}
+async function eliminaAtleta(id) {
+if (!confirm('Eliminare atleta?')) return;
+if (sb.active) { await sb.remove('atleti', id); return syncFromSupabase(); }
+state.atleti = state.atleti.filter(a => String(a.id) !== String(id)); saveLocal(); renderAll();
+}
+function salvaInfoGara() {
+state.info = {manifestazione:$('cfg-manifestazione').value, campo:$('cfg-campo').value, data:$('cfg-data').value, societa:$('cfg-societa').value, messaggio:$('cfg-messaggio').value};
+saveLocal(); alert('Intestazione salvata');
+}
+function resetGara() { if (!confirm('Azzerare i dati locali?')) return; localStorage.removeItem('surf_app'); location.reload(); }
+function comprimi(file) {
+return new Promise((res, rej) => {
+const r = new FileReader(); r.onerror = rej;
+r.onload = e => {
+const img = new Image(); img.onerror = rej;
+img.onload = () => {
+const c = document.createElement('canvas'), s = img.width > 1280 ? 1280 / img.width : 1;
+c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+c.toBlob(blob => res({blob, dataUrl:c.toDataURL('image/jpeg',0.75)}), 'image/jpeg', 0.75);
+};
+img.src = e.target.result;
+};
+r.readAsDataURL(file);
+});
+}
+async function inviaFotoAtleta() {
+const pin = $('atleta-pin').value.trim(), specie = $('atleta-specie').value || 'M', file = $('atleta-foto').files[0], esito = $('esito-invio');
+const atleta = state.atleti.find(a => String(a.pin) === pin);
+if (!atleta) { esito.textContent = 'PIN non trovato'; return; }
+if (!file) { esito.textContent = 'Scatta prima una foto'; return; }
+esito.textContent = 'Invio in corso...';
+try {
+const {blob, dataUrl} = await comprimi(file);
+if (sb.active) {
+const url = await sb.upload('catture-live', ${pin}_${Date.now()}.jpg, blob);
+await sb.insert('catture', [{atleta_id:atleta.id, specie, cm:0, foto_url:url, stato:'in_attesa'}]);
 await syncFromSupabase();
 } else {
-state.catture.unshift({ id: String(Date.now()), atleta_id: atleta.id, specie, cm: 0, foto_url: dataUrl, stato:'in_attesa' });
+state.catture.unshift({id:String(Date.now()), atleta_id:atleta.id, specie, cm:0, foto_url:dataUrl, stato:'in_attesa'});
 saveLocal(); renderAll();
 }
-$('atleta-foto').value = '';
-esito.textContent = 'Foto inviata per ' + atleta.nome;
-} catch (err) {
-esito.textContent = 'Errore: ' + err.message;
+$('atleta-foto').value = ''; esito.textContent = 'Foto inviata per ' + atleta.nome;
+} catch (err) { esito.textContent = 'Errore: ' + err.message; }
 }
-}
-$('sb-url').value = sbConfig.url;
-$('sb-key').value = sbConfig.key;
-$('cfg-manifestazione').value = state.info.manifestazione;
-$('cfg-campo').value = state.info.campo;
-$('cfg-data').value = state.info.data;
-$('cfg-societa').value = state.info.societa;
-$('cfg-messaggio').value = state.info.messaggio;
+$('sb-url').value = sbConfig.url; $('sb-key').value = sbConfig.key;
+['manifestazione','campo','data','societa','messaggio'].forEach(k => $('cfg-' + k).value = state.info[k]);
 renderAll();
-if (sb.active) {
-syncFromSupabase();
-pollTimer = setInterval(syncFromSupabase, 5000);
-}
+if (sb.active) { syncFromSupabase(); pollTimer = setInterval(syncFromSupabase, 5000); } 
 </script>
 </body>
 </html>
+
