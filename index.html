@@ -302,8 +302,26 @@ msg.textContent='Invio...';
 try{
 if(sbOn()){
 var path=pin+'_'+Date.now()+'.jpg';
+var h={apikey:sbC.key,'Content-Type':f.type||'image/jpeg'};
+if(sbC.key.indexOf('eyJ')===0)h.Authorization='Bearer '+sbC.key;
+var r=await fetch(sbC.url+'/storage/v1/object/catture-live/'+path,{method:'POST',headers:h,body:f});
+if(!r.ok)throw new Error(r.status+' '+await r.text());
+var url=sbC.url+'/storage/v1/object/public/catture-live/'+path;
+await req('/rest/v1/catture',{method:'POST',headers:hd({Prefer:'return=representation'}),body:JSON.stringify([{atleta_id:a.id,specie:sp,cm:0,foto_url:url,stato:'in_attesa'}])});
+await sync();
+}else{
+var du=await new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(){ok(fr.result)};fr.onerror=ko;fr.readAsDataURL(f)});
+st.catture.unshift({id:String(Date.now()),atleta_id:a.id,specie:sp,cm:0,foto_url:du,stato:'in_attesa'});
+sv();draw();
+}
+$('a-file').value='';msg.textContent='Inviata per '+a.nome;
+}catch(e){msg.textContent='Errore: '+e.message}
+}
+$('su').value=sbC.url;$('sk').value=sbC.key;
+$('im').value=st.info.m;$('ic').value=st.info.c;$('id').value=st.info.d;$('is').value=st.info.s;
 draw();
 if(sbOn()){sync();tm=setInterval(sync,5000)}
 </script>
 </body>
 </html>
+
