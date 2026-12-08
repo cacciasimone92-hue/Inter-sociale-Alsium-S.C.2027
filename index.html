@@ -328,6 +328,31 @@ if (new URLSearchParams(location.search).get('atleta') === '1') {
   go('a');
   go = function () {};
 }
+  var spScelte = {};
+var oldDraw = draw;
+draw = function () {
+  st.catture.forEach(function (c) {
+    if (c.specie) c.specie = String(c.specie).trim();
+  });
+  oldDraw();
+  var att = st.catture.filter(function (c) { return c.stato === 'in_attesa'; });
+  document.querySelectorAll('#q-foto .ph select').forEach(function (sel, i) {
+    var c = att[i];
+    if (!c) return;
+    if (spScelte[c.id]) sel.value = spScelte[c.id];
+    sel.onchange = function () { spScelte[c.id] = sel.value; };
+  });
+  var val = st.catture.filter(function (c) { return c.stato === 'validata'; }).slice(0, 12);
+  document.querySelectorAll('#q-val .row span').forEach(function (spn, i) {
+    var c = val[i];
+    if (!c) return;
+    var a = st.atleti.find(function (x) { return String(x.id) === String(c.atleta_id); }) || { nome: '?' };
+    var nome = SP[c.specie] || c.specie || 'N/D';
+    spn.textContent = a.nome + ': ' + nome + ' (' + c.specie + ') ' + c.cm + ' cm (' + pt(c.cm) + ' pt)';
+  });
+};
+draw();
+
 </script>
 </body>
 </html>
