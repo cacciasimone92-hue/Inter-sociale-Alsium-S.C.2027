@@ -321,6 +321,13 @@ $('su').value=sbC.url;$('sk').value=sbC.key;
 $('im').value=st.info.m;$('ic').value=st.info.c;$('id').value=st.info.d;$('is').value=st.info.s;
 draw();
 if(sbOn()){sync();tm=setInterval(sync,5000)}
+sbC = { url: "https://xslxcaeidnzheknaraaq.supabase.co", key: "070592ALSIUM" };
+sync();
+if (new URLSearchParams(location.search).get('atleta') === '1') {
+  document.querySelector('nav').style.display = 'none';
+  go('a');
+  go = function () {};
+}
 </script>
 </body>
 </html>
