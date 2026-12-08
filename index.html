@@ -577,9 +577,7 @@
         saveLocal();
         renderAll();
       }
-    }
-
-    async function aggiungiCatturaManuale(e) {
+        async function aggiungiCatturaManuale(e) {
       e.preventDefault();
       const atleta_id = document.getElementById('manual-atleta').value;
       const specie = document.getElementById('manual-specie').value;
@@ -612,6 +610,7 @@
     }
 
     async function eliminaAtleta(id) {
+      if (!confirm('Eliminare atleta?')) return;
       if (sb.active) {
         await sb.remove('atleti', id);
         await syncFromSupabase();
@@ -635,10 +634,9 @@
     }
 
     function resetGara() {
-      if (confirm('Vuoi davvero cancellare tutti i dati locali della gara?')) {
-        localStorage.removeItem('surf_app');
-        location.reload();
-      }
+      if (!confirm('Azzerare i dati locali?')) return;
+      localStorage.removeItem('surf_app');
+      location.reload();
     }
 
     async function inviaFotoAtleta() {
@@ -646,223 +644,46 @@
       const specie = document.getElementById('atleta-specie').value || 'M';
       const file = document.getElementById('atleta-foto').files[0];
       const esito = document.getElementById('esito-invio');
-      const atleta = state.atleti.find(a => String(a.pin) === String(pin));
-      if (!atleta) { esito.style.color = '#e11d48'; return esito.textContent = '❌ PIN errato'; }
-      if (!file) { esito.style.color = '#e11d48'; return esito.textContent = '❌ Scatta o seleziona una foto'; }
-      esito.style.color = '#d97706';
-      esito.textContent = '⏳ Invio in corso...';
-
-      if (sb.active) {
-        try {
-          const name = `${pin}_${Date.now()}.jpg`;
-          const publicUrl = await sb.upload('catture-live', name, file);
-          await sb.insert('catture', [{ atleta_id: atleta.id, specie, foto_url: publicUrl, stato: 'in_attesa' }]);
+      const atleta = state.atleti.find(a => String(a.pin) === pin);
+      if (!atleta) { esito.textContent = 'PIN non trovato'; return; }
+      if (!file) { esito.textContent = 'Scatta prima una foto'; return; }
+      esito.textContent = 'Invio in corso...';
+      try {
+        if (sb.active) {
+          const url = await sb.upload('catture-live', `${pin}_${Date.now()}.jpg`, file);
+          await sb.insert('catture', [{ atleta_id: atleta.id, specie, cm: 0, foto_url: url, stato: 'in_attesa' }]);
           await syncFromSupabase();
-          document.getElementById('atleta-foto').value = '';
-          esito.style.color = '#059669';
-          esito.textContent = '✅ Foto inviata al Giudice!';
-        } catch (err) {
-          esito.style.color = '#e11d48';
-          esito.textContent = '❌ Errore invio Cloud';
-        }
-      } else {
-        const r = new FileReader();
-        r.onload = () => {
-          state.catture.unshift({
-            id: Date.now().toString(),
-            atleta_id: atleta.id,
-            specie,
-            cm: 0,
-            foto_url: r.result,
-            stato: 'in_attesa'
+        } else {
+          const dataUrl = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(file);
           });
+          state.catture.unshift({ id: Date.now().toString(), atleta_id: atleta.id, specie, cm: 0, foto_url: dataUrl, stato: 'in_attesa' });
           saveLocal();
           renderAll();
-          document.getElementById('atleta-foto').value = '';
-          esito.style.color = '#059669';
-          esito.textContent = '✅ Foto inviata (Locale)!';
-        };
-        r.readAsDataURL(file);
+        }
+        document.getElementById('atleta-foto').value = '';
+        esito.textContent = 'Foto inviata per ' + atleta.nome;
+      } catch (err) {
+        esito.textContent = 'Errore: ' + err.message;
       }
     }
 
-    function init() {
-      document.getElementById('cfg-manifestazione').value = state.info.manifestazione;
-      document.getElementById('cfg-campo').value = state.info.campo;
-      document.getElementById('cfg-data').value = state.info.data;
-      document.getElementById('cfg-societa').value = state.info.societa;
-      document.getElementById('cfg-messaggio').value = state.info.messaggio;
-      document.getElementById('sb-url').value = sbConfig.url || '';
-      document.getElementById('sb-key').value = sbConfig.key || '';
-      renderAll();
-      if (sb.active) {
-        syncFromSupabase();
-        pollTimer = setInterval(syncFromSupabase, 5000);
-      }
+    document.getElementById('sb-url').value = sbConfig.url;
+    document.getElementById('sb-key').value = sbConfig.key;
+    document.getElementById('cfg-manifestazione').value = state.info.manifestazione;
+    document.getElementById('cfg-campo').value = state.info.campo;
+    document.getElementById('cfg-data').value = state.info.data;
+    document.getElementById('cfg-societa').value = state.info.societa;
+    document.getElementById('cfg-messaggio').value = state.info.messaggio;
+    renderAll();
+    if (sb.active) {
+      syncFromSupabase();
+      pollTimer = setInterval(syncFromSupabase, 5000);
     }
-
-    init();
   </script>
 </body>
 </html>
-<!DOCTYPE html>
-<html lang="it">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestionale Surfcasting FIPSAS - Alsium SC</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; padding: 0 !important; }
-      .print-sheet { border: 4px double #14532d !important; padding: 14px !important; margin-bottom: 18px !important; page-break-after: always; }
-      table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      th, td { border: 1px solid #333; padding: 4px 6px; }
-    }
-    .fipsas-border { border: 4px double #14532d; }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-800 font-sans">
-
-  <nav class="no-print bg-emerald-900 text-white p-3 shadow-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-      <div class="font-bold text-lg">🎣 Surfcasting FIPSAS</div>
-      <div class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
-        <button onclick="switchTab('giudice')" class="bg-emerald-700 hover:bg-emerald-600 px-2.5 py-1.5 rounded font-semibold">📸 Foto (<span id="badge-attesa">0</span>)</button>
-        <button onclick="switchTab('classifiche')" class="bg-emerald-800 hover:bg-emerald-600 px-2.5 py-1.5 rounded">🏆 Classifiche</button>
-        <button onclick="switchTab('stampa')" class="bg-emerald-800 hover:bg-emerald-600 px-2.5 py-1.5 rounded">🖨️ Foglio PDF</button>
-        <button onclick="switchTab('atleta')" class="bg-amber-600 hover:bg-amber-500 px-2.5 py-1.5 rounded font-semibold">📱 Atleta</button>
-        <button onclick="switchTab('config')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded">⚙️ Config</button>
-      </div>
-    </div>
-  </nav>
-
-  <main class="max-w-7xl mx-auto p-3 sm:p-4">
-
-    <section id="tab-giudice" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-xl shadow">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg sm:text-xl font-bold text-emerald-900">📸 Foto Catture Live</h2>
-            <button onclick="sincronizzaDaSupabase()" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded font-semibold">🔄 Aggiorna</button>
-          </div>
-          <div id="lista-foto-attesa" class="space-y-4"></div>
-        </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-xl shadow h-fit">
-          <h3 class="text-lg font-bold text-slate-800 mb-3">✍️ Inserimento Manuale</h3>
-          <form onsubmit="aggiungiCatturaManuale(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold uppercase text-slate-500">Atleta</label>
-              <select id="manual-atleta" required class="w-full border rounded p-2 text-sm"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-500">Specie</label>
-                <select id="manual-specie" required class="w-full border rounded p-2 text-sm"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-500">Misura (cm)</label>
-                <input type="number" step="0.5" min="1" max="200" id="manual-cm" required placeholder="es. 24" class="w-full border rounded p-2 text-sm">
-              </div>
-            </div>
-            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 rounded">+ Registra Cattura</button>
-          </form>
-          <hr class="my-4">
-          <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Ultime Catture Validate</h4>
-          <div id="ultime-validate" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-classifiche" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-600">
-          <div class="text-xs font-bold uppercase text-slate-400">🏅 Maggior N° Prede</div>
-          <div id="premio-num-prede" class="text-base font-bold text-slate-800 mt-1">-</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow border-l-4 border-amber-500">
-          <div class="text-xs font-bold uppercase text-slate-400">📏 Preda Più Grande</div>
-          <div id="premio-preda-grande" class="text-base font-bold text-slate-800 mt-1">-</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow border-l-4 border-purple-600">
-          <div class="text-xs font-bold uppercase text-slate-400">🐡 Somma Tracine (T)</div>
-          <div id="premio-tracine" class="text-base font-bold text-slate-800 mt-1">-</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow border-l-4 border-rose-600">
-          <div class="text-xs font-bold uppercase text-slate-400">🦈 Serra Più Grande (SE)</div>
-          <div id="premio-serra" class="text-base font-bold text-slate-800 mt-1">-</div>
-        </div>
-      </div>
-
-      <div class="bg-white p-4 sm:p-5 rounded-xl shadow">
-        <div class="flex flex-wrap gap-2 border-b pb-3 mb-4">
-          <button onclick="renderClassificaSpeciale('fipsas')" class="px-3 py-1.5 rounded bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm">Generale FIPSAS</button>
-          <button onclick="renderClassificaSpeciale('prede')" class="px-3 py-1.5 rounded bg-slate-100 font-semibold text-xs sm:text-sm">N° Prede</button>
-          <button onclick="renderClassificaSpeciale('bigfish')" class="px-3 py-1.5 rounded bg-slate-100 font-semibold text-xs sm:text-sm">Preda Grande</button>
-          <button onclick="renderClassificaSpeciale('tracine')" class="px-3 py-1.5 rounded bg-slate-100 font-semibold text-xs sm:text-sm">Somma Tracine</button>
-          <button onclick="renderClassificaSpeciale('serra')" class="px-3 py-1.5 rounded bg-slate-100 font-semibold text-xs sm:text-sm">Pesce Serra</button>
-        </div>
-        <div id="contenitore-classifica-dinamica" class="overflow-x-auto"></div>
-      </div>
-    </section>
-
-    <section id="tab-stampa" class="tab-content hidden space-y-6">
-      <div class="no-print flex justify-between items-center bg-white p-4 rounded-xl shadow">
-        <p class="text-sm text-slate-600">Fogli ufficiali impaginati per stampa o PDF.</p>
-        <button onclick="window.print()" class="bg-emerald-700 text-white font-bold px-4 py-2 rounded shadow text-sm">🖨️ Stampa / PDF</button>
-      </div>
-
-      <div class="print-sheet bg-white p-5 rounded shadow fipsas-border max-w-4xl mx-auto">
-        <div class="text-xs sm:text-sm mb-3 space-y-1">
-          <div><span class="font-bold">Manifestazione:</span> <span class="lbl-manifestazione font-bold"></span></div>
-          <div><span class="font-bold">Campo di Gara:</span> <span class="lbl-campo"></span></div>
-          <div><span class="font-bold">Data:</span> <span class="lbl-data"></span></div>
-          <div><span class="font-bold">Società Organizzatrice:</span> <span class="lbl-societa font-bold"></span></div>
-        </div>
-        <h2 class="text-center text-lg sm:text-xl font-bold mb-2">Classifica Progressiva</h2>
-        <table class="w-full border-collapse border border-slate-800 text-xs">
-          <thead class="bg-slate-100">
-            <tr>
-              <th class="border border-slate-800 p-1 w-10">Class</th>
-              <th class="border border-slate-800 p-1 text-left">Concorrente</th>
-              <th class="border border-slate-800 p-1 text-left">Società</th>
-              <th class="border border-slate-800 p-1 w-12">Prede</th>
-              <th class="border border-slate-800 p-1 w-16">Punti</th>
-              <th class="border border-slate-800 p-1 w-12">Bonus</th>
-              <th class="border border-slate-800 p-1 w-14">Pen.</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-stampa-classifica"></tbody>
-        </table>
-        <div class="grid grid-cols-2 gap-6 mt-6 pt-2">
-          <div class="text-xs italic flex items-end lbl-messaggio"></div>
-          <div class="grid grid-cols-2 gap-2 text-center text-xs font-bold">
-            <div><div>Direttore di Gara</div><div class="border border-slate-800 h-10 mt-1"></div></div>
-            <div><div>Giudice di Gara</div><div class="border border-slate-800 h-10 mt-1"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="print-sheet bg-white p-5 rounded shadow fipsas-border max-w-4xl mx-auto">
-        <h2 class="text-center text-base sm:text-lg font-bold mb-2">Tabella Prede - Atleta / Società / Prede (specie - cm)</h2>
-        <table class="w-full border-collapse border border-slate-800 text-xs">
-          <thead class="bg-slate-100">
-            <tr>
-              <th class="border border-slate-800 p-1 w-10">P.</th>
-              <th class="border border-slate-800 p-1 text-left">ATLETA</th>
-              <th class="border border-slate-800 p-1 text-left">SOCIETÀ</th>
-              <th class="border border-slate-800 p-1 w-14">PREDE</th>
-              <th class="border border-slate-800 p-1 text-left">PREDE (Sigla + cm)</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-stampa-prede"></tbody>
-        </table>
-        <div class="mt-3 p-2 bg-slate-50 border border-slate-300 text-[10px]">
-          <strong>LEGENDA:</strong> N=Orata | M=Mormora | G=Grongo | O=Ombrina | SU=Sughero | MI=Mirro | GR=Grugnitore | T=Tracina | B=Boga | ME=Menola | S=Sarago | SA=Salpa | OC=Occhiata | SE=Serra | X=Spigola | L=Leccia S. | SR=Serpe | R=Razza
-        </div>
-      </div>
-    </section>
 
