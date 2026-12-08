@@ -1,229 +1,305 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestionale Surfcasting FIPSAS</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; font-size: 14px; }
-    nav { background: #064e3b; color: #fff; padding: 12px; position: sticky; top: 0; z-index: 50; }
-    .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-weight: 700; font-size: 16px; }
-    .nav-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-    button { cursor: pointer; border: none; border-radius: 6px; padding: 7px 11px; font-size: 12px; font-weight: 600; }
-    .btn-nav { background: #065f46; color: #fff; }
-    .btn-nav.active { background: #10b981; color: #064e3b; font-weight: 800; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-amber.active { background: #fbbf24; color: #78350f; font-weight: 800; }
-    .btn-slate { background: #334155; color: #fff; }
-    .btn-slate.active { background: #94a3b8; color: #0f172a; font-weight: 800; }
-    .btn-primary { background: #047857; color: #fff; font-weight: 700; }
-    .btn-danger { background: #e11d48; color: #fff; font-weight: 700; }
-    .btn-sub { background: #e2e8f0; color: #1e293b; }
-    .btn-sub.active { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
-    main { max-width: 1100px; margin: 0 auto; padding: 12px; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    .card { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 16px; }
-    h2 { font-size: 17px; color: #064e3b; margin-bottom: 12px; }
-    h3 { font-size: 15px; color: #064e3b; margin-bottom: 10px; }
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font-size: 14px; background: #fff; }
-    .prizes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .prize-card { background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); border-left: 4px solid #059669; }
-    .prize-card.amber { border-left-color: #f59e0b; }
-    .prize-card.purple { border-left-color: #9333ea; }
-    .prize-card.rose { border-left-color: #e11d48; }
-    .prize-title { font-size: 11px; font-weight: 700; color: #64748b; }
-    .prize-val { font-size: 13px; font-weight: 700; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
-    .tc { text-align: center; }
-    .tr { text-align: right; }
-    .photo-item { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #f8fafc; margin-bottom: 10px; }
-    .photo-item img { max-height: 240px; display: block; margin: 8px auto; border-radius: 6px; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f8fafc; }
-    .fipsas-border { border: 4px double #14532d; padding: 16px; background: #fff; margin-bottom: 16px; }
-    .print-table th, .print-table td { border: 1px solid #1e293b; padding: 5px; font-size: 12px; }
-    .legend { margin-top: 8px; padding: 6px; border: 1px solid #1e293b; font-size: 10px; line-height: 1.4; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #334155; }
-    .badge.ok { background: #d1fae5; color: #065f46; }
-    .badge.err { background: #ffe4e6; color: #9f1239; }
-    .atleta-box { max-width: 440px; margin: 0 auto; }
-    .atleta-box label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 10px 0 4px; color: #475569; }
-    .pin-input { text-align: center; font-size: 20px; font-family: monospace; font-weight: 700; letter-spacing: 3px; border: 2px solid #cbd5e1; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; padding: 0 !important; }
-      main { max-width: 100%; padding: 0; }
-      .fipsas-border { page-break-after: always; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surfcasting FIPSAS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#1e293b;padding-bottom:40px;font-size:14px}
+nav{background:#064e3b;color:#fff;padding:12px;position:sticky;top:0;z-index:50}
+.ni{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.nb{display:flex;flex-wrap:wrap;gap:6px}
+button{cursor:pointer;border:0;border-radius:6px;padding:7px 11px;font-size:12px;font-weight:600}
+.bn{background:#065f46;color:#fff}.bn.on{background:#10b981;color:#064e3b}
+.ba{background:#d97706;color:#fff}.ba.on{background:#fbbf24;color:#78350f}
+.bs{background:#334155;color:#fff}.bs.on{background:#94a3b8;color:#0f172a}
+.bp{background:#047857;color:#fff}.bd{background:#e11d48;color:#fff}
+.bt{background:#e2e8f0;color:#1e293b}.bt.on{background:#d1fae5;color:#065f46}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;padding:16px;border-radius:12px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2,h3{color:#064e3b;margin-bottom:10px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+input,select{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px;font-size:14px;background:#fff}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:16px}
+.pc{background:#fff;padding:12px;border-radius:10px;border-left:4px solid #059669}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+.tc{text-align:center}.tr{text-align:right}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;background:#f8fafc}
+.ph{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;margin-bottom:10px}
+.ph img{max-height:220px;display:block;margin:8px auto;border-radius:6px}
+.fp{border:4px double #14532d;padding:16px;background:#fff;margin-bottom:16px}
+.pt th,.pt td{border:1px solid #1e293b;padding:5px;font-size:12px}
+.bg{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e2e8f0}
+.bg.ok{background:#d1fae5;color:#065f46}.bg.er{background:#ffe4e6;color:#9f1239}
+@media print{.np{display:none!important}body{background:#fff;padding:0}.fp{page-break-after:always}}
+</style>
 </head>
 <body>
-  <nav class="no-print">
-    <div class="nav-inner">
-      <div class="brand">Surfcasting FIPSAS</div>
-      <div class="nav-btns">
-        <button id="btn-giudice" class="btn-nav active" onclick="switchTab('giudice')">Foto (<span id="badge-attesa">0</span>)</button>
-        <button id="btn-classifiche" class="btn-nav" onclick="switchTab('classifiche')">Classifiche</button>
-        <button id="btn-stampa" class="btn-nav" onclick="switchTab('stampa')">Foglio PDF</button>
-        <button id="btn-atleta" class="btn-amber" onclick="switchTab('atleta')">Atleta</button>
-        <button id="btn-config" class="btn-slate" onclick="switchTab('config')">Config</button>
-      </div>
-    </div>
-  </nav>
-
-  <main>
-    <section id="tab-giudice" class="tab-content active">
-      <div class="card">
-        <h2>Foto in Arrivo dalla Spiaggia</h2>
-        <div id="lista-foto-attesa"></div>
-      </div>
-      <div class="card">
-        <h3>Inserimento Manuale Rapido</h3>
-        <form onsubmit="aggiungiCatturaManuale(event)" class="grid-form">
-          <select id="manual-atleta" required></select>
-          <select id="manual-specie" required></select>
-          <input type="number" step="0.5" min="1" id="manual-cm" required placeholder="Cm (es. 24)">
-          <button type="submit" class="btn-primary">+ Aggiungi</button>
-        </form>
-        <div id="ultime-validate" style="margin-top:14px;"></div>
-      </div>
-    </section>
-
-    <section id="tab-classifiche" class="tab-content">
-      <div class="prizes-grid">
-        <div class="prize-card"><div class="prize-title">PIÙ PREDE</div><div id="premio-num-prede" class="prize-val">-</div></div>
-        <div class="prize-card amber"><div class="prize-title">PREDA GRANDE</div><div id="premio-preda-grande" class="prize-val">-</div></div>
-        <div class="prize-card purple"><div class="prize-title">SOMMA TRACINE</div><div id="premio-tracine" class="prize-val">-</div></div>
-        <div class="prize-card rose"><div class="prize-title">SERRA GRANDE</div><div id="premio-serra" class="prize-val">-</div></div>
-      </div>
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-          <button id="sub-fipsas" class="btn-sub active" onclick="renderClassifica('fipsas')">Generale FIPSAS</button>
-          <button id="sub-prede" class="btn-sub" onclick="renderClassifica('prede')">N° Prede</button>
-          <button id="sub-bigfish" class="btn-sub" onclick="renderClassifica('bigfish')">Preda Grande</button>
-          <button id="sub-tracine" class="btn-sub" onclick="renderClassifica('tracine')">Somma Tracine</button>
-          <button id="sub-serra" class="btn-sub" onclick="renderClassifica('serra')">Pesce Serra</button>
-        </div>
-        <div id="box-classifica" style="overflow-x:auto;"></div>
-      </div>
-    </section>
-
-    <section id="tab-stampa" class="tab-content">
-      <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;color:#475569;">Pronto per stampa o PDF</span>
-        <button onclick="window.print()" class="btn-primary">Stampa / PDF</button>
-      </div>
-      <div class="fipsas-border">
-        <div style="font-size:12px;margin-bottom:10px;line-height:1.5;">
-          <div><b>Manifestazione:</b> <span class="lbl-manifestazione"></span></div>
-          <div><b>Campo di Gara:</b> <span class="lbl-campo"></span></div>
-          <div><b>Data:</b> <span class="lbl-data"></span></div>
-          <div><b>Società Organizzatrice:</b> <span class="lbl-societa"></span></div>
-        </div>
-        <h2 class="tc" style="margin-bottom:8px;">Classifica Progressiva</h2>
-        <table class="print-table">
-          <thead>
-            <tr><th class="tc">Class</th><th>Concorrente</th><th>Società</th><th class="tc">Prede</th><th class="tr">Punteggio</th><th class="tc">Bonus</th><th class="tc">Pen. Tot.</th></tr>
-          </thead>
-          <tbody id="tbody-stampa-classifica"></tbody>
-        </table>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;font-size:12px;">
-          <div style="font-style:italic;display:flex;align-items:flex-end;" class="lbl-messaggio"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:700;">
-            <div>Direttore di Gara<div style="border:1px solid #1e293b;height:32px;margin-top:4px;"></div></div>
-            <div>Giudice di Gara<div style="border:1px solid #1e293b;height:32px;margin-top:4px;"></div></div>
-          </div>
-        </div>
-      </div>
-      <div class="fipsas-border">
-        <h2 class="tc" style="font-size:15px;margin-bottom:8px;">Tabella Prede - Atleta / Società / Prede (specie - cm)</h2>
-        <table class="print-table">
-          <thead>
-            <tr><th class="tc">P.</th><th>ATLETA</th><th>SOCIETÀ</th><th class="tc">N. PREDE</th><th>PREDE (Sigla + cm)</th></tr>
-          </thead>
-          <tbody id="tbody-stampa-prede"></tbody>
-        </table>
-        <div class="legend"><b>LEGENDA:</b> N=Orata | M=Mormora | G=Grongo | O=Ombrina | SU=Sughero | MI=Mirro | GR=Grugnitore | T=Tracina | B=Boga | ME=Menola | S=Sarago | SA=Salpa | OC=Occhiata | SE=Serra | X=Spigola | L=Leccia S. | SR=Serpe | R=Razza</div>
-      </div>
-    </section>
-return; }
-esito.textContent = 'Invio in corso...';
-try {
-const { blob, dataUrl } = await comprimi(file);
-if (sb.active) {
-const url = await sb.upload('catture-live', ${pin}_${Date.now()}.jpg, blob);
-await sb.insert('catture', [{ atleta_id: 
-    specie:$('manual-specie').value, cm:Number($('manual-cm').value), stato:'validata'};
-try {
-if (sb.active) { await sb.insert('catture',[row]); await syncFromSupabase(); }
-else { state.catture.unshift({id:String(Date.now()),...row}); saveLocal(); renderAll(); }
-$('manual-cm').value = '';
-} catch (err) { alert(err.message); }
+<nav class="np"><div class="ni"><b>Surfcasting FIPSAS</b><div class="nb">
+<button id="b-g" class="bn on" onclick="go('g')">Foto (<span id="cnt">0</span>)</button>
+<button id="b-c" class="bn" onclick="go('c')">Classifiche</button>
+<button id="b-p" class="bn" onclick="go('p')">Foglio PDF</button>
+<button id="b-a" class="ba" onclick="go('a')">Atleta</button>
+<button id="b-k" class="bs" onclick="go('k')">Config</button>
+</div></div></nav>
+<main>
+<section id="t-g" class="tab on">
+<div class="card"><h2>Foto in Arrivo</h2><div id="q-foto"></div></div>
+<div class="card"><h3>Inserimento Manuale</h3>
+<form onsubmit="addMan(event)" class="gf">
+<select id="m-atl" required></select>
+<select id="m-sp" required></select>
+<input id="m-cm" type="number" step="0.5" min="1" required placeholder="Cm">
+<button class="bp" type="submit">+ Aggiungi</button>
+</form>
+<div id="q-val" style="margin-top:12px"></div>
+</div>
+</section>
+<section id="t-c" class="tab">
+<div class="pg">
+<div class="pc"><small>PIU PREDE</small><div id="w-n">-</div></div>
+<div class="pc"><small>PREDA GRANDE</small><div id="w-b">-</div></div>
+<div class="pc"><small>SOMMA TRACINE</small><div id="w-t">-</div></div>
+<div class="pc"><small>SERRA GRANDE</small><div id="w-s">-</div></div>
+</div>
+<div class="card">
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<button id="s-f" class="bt on" onclick="cls('f')">FIPSAS</button>
+<button id="s-n" class="bt" onclick="cls('n')">Prede</button>
+<button id="s-b" class="bt" onclick="cls('b')">Big Fish</button>
+<button id="s-t" class="bt" onclick="cls('t')">Tracine</button>
+<button id="s-s" class="bt" onclick="cls('s')">Serra</button>
+</div>
+<div id="box-c" style="overflow-x:auto"></div>
+</div>
+</section>
+<section id="t-p" class="tab">
+<div class="card np"><button class="bp" onclick="print()">Stampa / PDF</button></div>
+<div class="fp">
+<div id="hdr" style="font-size:12px;margin-bottom:8px"></div>
+<h2 class="tc">Classifica Progressiva</h2>
+<table class="pt"><thead><tr><th class="tc">Cl</th><th>Atleta</th><th>Societa</th><th class="tc">Prede</th><th class="tr">Punti</th><th class="tc">Pen</th></tr></thead><tbody id="tp-1"></tbody></table>
+</div>
+<div class="fp">
+<h2 class="tc">Tabella Prede</h2>
+<table class="pt"><thead><tr><th class="tc">P</th><th>Atleta</th><th>Societa</th><th class="tc">N</th><th>Prede</th></tr></thead><tbody id="tp-2"></tbody></table>
+<div style="margin-top:8px;font-size:10px">N=Orata M=Mormora G=Grongo O=Ombrina SU=Sughero MI=Mirro GR=Grugnitore T=Tracina B=Boga ME=Menola S=Sarago SA=Salpa OC=Occhiata SE=Serra X=Spigola L=Leccia SR=Serpe R=Razza</div>
+</div>
+</section>
+<section id="t-a" class="tab">
+<div class="card" style="max-width:420px;margin:0 auto">
+<h2>Invio Cattura</h2>
+<div class="gf">
+<input id="a-pin" type="tel" maxlength="4" placeholder="PIN (es. 1001)">
+<select id="a-sp"></select>
+<input id="a-file" type="file" accept="image/*" capture="environment">
+<button class="ba" type="button" onclick="sendFoto()">Invia al Giudice</button>
+</div>
+<div id="a-msg" style="margin-top:10px;font-weight:700"></div>
+</div>
+</section>
+<section id="t-k" class="tab">
+<div class="card">
+<div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>1. Supabase</h3><span id="cs" class="bg">Locale</span></div>
+<div class="gf" style="margin-bottom:8px">
+<input id="su" placeholder="https://supabase.co">
+<input id="sk" placeholder="Publishable o Anon key">
+</div>
+<div id="ce" style="font-size:12px;color:#9f1239;margin-bottom:8px"></div>
+<button class="bs" onclick="saveSB()">Connetti</button>
+<button class="bt" onclick="offSB()">Solo Locale</button>
+</div>
+<div class="card">
+<h3>2. Gara</h3>
+<div class="gf" style="margin-bottom:8px">
+<input id="im" placeholder="Manifestazione">
+<input id="ic" placeholder="Campo">
+<input id="id" type="date">
+<input id="is" placeholder="Societa">
+</div>
+<button class="bp" onclick="saveInfo()">Salva Gara</button>
+</div>
+<div class="card">
+<h3>3. Atleti</h3>
+<form onsubmit="addAtl(event)" class="gf" style="margin-bottom:10px">
+<input id="np" maxlength="4" required placeholder="PIN">
+<input id="nn" required placeholder="Cognome Nome">
+<input id="ns" required placeholder="Societa">
+<button class="bp" type="submit">+ Atleta</button>
+</form>
+<div id="q-atl"></div>
+</div>
+</section>
+</main>
+<script>
+var SP={N:'Orata',M:'Mormora',G:'Grongo',O:'Ombrina',SU:'Sughero',MI:'Mirro',GR:'Grugnitore',T:'Tracina',B:'Boga',ME:'Menola',S:'Sarago',SA:'Salpa',OC:'Occhiata',SE:'Serra',X:'Spigola',L:'Leccia',SR:'Serpe',R:'Razza'};
+var $=function(i){return document.getElementById(i)};
+var sbC=JSON.parse(localStorage.getItem('surf_sb')||'{"url":"","key":""}');
+var st=JSON.parse(localStorage.getItem('surf_app')||'null')||{info:{m:'Intersociale Alsium',c:'Fregene',d:'2027-01-01',s:'Alsium SC'},atleti:[{id:'1',pin:'1001',nome:'ROSSI MARIO',societa:'ALSIUM'},{id:'2',pin:'1002',nome:'BIANCHI LUCA',societa:'ALSIUM'}],catture:[]};
+var tm=null;
+function sv(){try{localStorage.setItem('surf_app',JSON.stringify(st))}catch(e){}}
+function pt(cm){return Math.round(Number(cm))+1}
+function hd(x){var h={apikey:sbC.key,'Content-Type':'application/json'};if(sbC.key.indexOf('eyJ')===0)h.Authorization='Bearer '+sbC.key;if(x)for(var k in x)h[k]=x[k];return h}
+function sbOn(){return Boolean(sbC.url&&sbC.key)}
+async function req(p,o){var r=await fetch(sbC.url+p,o);if(!r.ok)throw new Error(r.status+' '+await r.text());return r.status===204?null:r.json()}
+async function sync(){
+if(!sbOn())return;
+try{
+var a=await req('/rest/v1/atleti?select=*&order=pin.asc',{headers:hd()});
+var c=await req('/rest/v1/catture?select=*&order=created_at.desc',{headers:hd()});
+st.atleti=a;st.catture=c;sv();draw();
+$('cs').textContent='Connesso';$('cs').className='bg ok';$('ce').textContent='';
+}catch(e){$('cs').textContent='Errore';$('cs').className='bg er';$('ce').textContent=e.message}
 }
-async function aggiungiAtleta(e) {
-e.preventDefault();
-const row = {pin:$('new-pin').value.trim(), nome:$('new-nome').value.trim().toUpperCase(), societa:$('new-societa').value.trim().toUpperCase()};
-try {
-if (sb.active) { await sb.insert('atleti',[row]); await syncFromSupabase(); }
-else { state.atleti.push({id:String(Date.now()),...row}); saveLocal(); renderAll(); }
-e.target.reset();
-} catch (err) { alert(err.message); }
+function saveSB(){
+var u=$('su').value.trim().replace(/\/$/,''),k=$('sk').value.trim();
+if(!u||!k)return alert('Inserisci URL e chiave');
+sbC={url:u,key:k};localStorage.setItem('surf_sb',JSON.stringify(sbC));
+sync();if(tm)clearInterval(tm);tm=setInterval(sync,5000);
 }
-async function eliminaAtleta(id) {
-if (!confirm('Eliminare atleta?')) return;
-if (sb.active) { await sb.remove('atleti', id); return syncFromSupabase(); }
-state.atleti = state.atleti.filter(a => String(a.id) !== String(id)); saveLocal(); renderAll();
+function offSB(){sbC={url:'',key:''};localStorage.removeItem('surf_sb');if(tm)clearInterval(tm);$('cs').textContent='Locale';$('cs').className='bg';$('ce').textContent=''}
+function go(k){
+document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on')});
+$('t-'+k).classList.add('on');
+document.querySelectorAll('nav button').forEach(function(e){e.classList.remove('on')});
+$('b-'+k).classList.add('on');
+if(k==='c')cls('f');
+if(k==='p')prn();
 }
-function salvaInfoGara() {
-state.info = {manifestazione:$('cfg-manifestazione').value, campo:$('cfg-campo').value, data:$('cfg-data').value, societa:$('cfg-societa').value, messaggio:$('cfg-messaggio').value};
-saveLocal(); alert('Intestazione salvata');
-}
-function resetGara() { if (!confirm('Azzerare i dati locali?')) return; localStorage.removeItem('surf_app'); location.reload(); }
-function comprimi(file) {
-return new Promise((res, rej) => {
-const r = new FileReader(); r.onerror = rej;
-r.onload = e => {
-const img = new Image(); img.onerror = rej;
-img.onload = () => {
-const c = document.createElement('canvas'), s = img.width > 1280 ? 1280 / img.width : 1;
-c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-c.toBlob(blob => res({blob, dataUrl:c.toDataURL('image/jpeg',0.75)}), 'image/jpeg', 0.75);
-};
-img.src = e.target.result;
-};
-r.readAsDataURL(file);
+function rows(){
+var v=st.catture.filter(function(c){return c.stato==='validata'});
+return st.atleti.map(function(a){
+var m=v.filter(function(c){return String(c.atleta_id)===String(a.id)});
+var mx=m.reduce(function(x,c){return Math.max(x,Number(c.cm))},0);
+var tr=m.filter(function(c){return c.specie==='T'}).reduce(function(s,c){return s+Number(c.cm)},0);
+var se=m.filter(function(c){return c.specie==='SE'}).reduce(function(x,c){return Math.max(x,Number(c.cm))},0);
+var pu=m.reduce(function(s,c){return s+pt(c.cm)},0);
+return {id:a.id,pin:a.pin,nome:a.nome,societa:a.societa,m:m,n:m.length,pu:pu,mx:mx,tr:tr,se:se};
 });
 }
-async function inviaFotoAtleta() {
-const pin = $('atleta-pin').value.trim(), specie = $('atleta-specie').value || 'M', file = $('atleta-foto').files[0], esito = $('esito-invio');
-const atleta = state.atleti.find(a => String(a.pin) === pin);
-if (!atleta) { esito.textContent = 'PIN non trovato'; return; }
-if (!file) { esito.textContent = 'Scatta prima una foto'; return; }
-esito.textContent = 'Invio in corso...';
-try {
-const {blob, dataUrl} = await comprimi(file);
-if (sb.active) {
-const url = await sb.upload('catture-live', ${pin}_${Date.now()}.jpg, blob);
-await sb.insert('catture', [{atleta_id:atleta.id, specie, cm:0, foto_url:url, stato:'in_attesa'}]);
-await syncFromSupabase();
-} else {
-state.catture.unshift({id:String(Date.now()), atleta_id:atleta.id, specie, cm:0, foto_url:dataUrl, stato:'in_attesa'});
-saveLocal(); renderAll();
+function fillTbl(el,heads,list){
+el.textContent='';
+var tbl=document.createElement('table');
+if(heads){var hr=tbl.createTHead().insertRow();heads.forEach(function(t){var th=document.createElement('th');th.textContent=t;hr.appendChild(th)})}
+var bd=tbl.createTBody();
+list.forEach(function(vals){var tr=bd.insertRow();vals.forEach(function(v){var td=tr.insertCell();td.textContent=v})});
+el.appendChild(tbl);
 }
-$('atleta-foto').value = ''; esito.textContent = 'Foto inviata per ' + atleta.nome;
-} catch (err) { esito.textContent = 'Errore: ' + err.message; }
+function cls(k){
+document.querySelectorAll('.bt').forEach(function(e){e.classList.remove('on')});
+var b=$('s-'+k);if(b)b.classList.add('on');
+var d=rows();
+if(k==='f')d.sort(function(a,b){return b.pu-a.pu||b.n-a.n});
+if(k==='n')d.sort(function(a,b){return b.n-a.n||b.pu-a.pu});
+if(k==='b')d.sort(function(a,b){return b.mx-a.mx});
+if(k==='t')d.sort(function(a,b){return b.tr-a.tr});
+if(k==='s')d.sort(function(a,b){return b.se-a.se});
+fillTbl($('box-c'),['#','Atleta','Societa','Prede','Punti','Max'],d.map(function(r,i){return [i+1,r.nome,r.societa,r.n,r.pu,r.mx?r.mx+' cm':'-']}));
 }
-$('sb-url').value = sbConfig.url; $('sb-key').value = sbConfig.key;
-['manifestazione','campo','data','societa','messaggio'].forEach(k => $('cfg-' + k).value = state.info[k]);
-renderAll();
-if (sb.active) { syncFromSupabase(); pollTimer = setInterval(syncFromSupabase, 5000); } 
-</script>
-</body>
-</html>
-
+function prn(){
+$('hdr').textContent=st.info.m+' - '+st.info.c+' - '+st.info.d+' - '+st.info.s;
+var d=rows().sort(function(a,b){return b.pu-a.pu||b.n-a.n});
+var t1=$('tp-1'),t2=$('tp-2');t1.textContent='';t2.textContent='';
+d.forEach(function(r,i){
+var r1=t1.insertRow();
+[i+1,r.nome,r.societa,r.n,r.pu,r.n?i+1:d.length].forEach(function(v){var td=r1.insertCell();td.textContent=v});
+var r2=t2.insertRow();
+var pr=r.m.map(function(c){return c.specie+' '+c.cm}).join(', ')||'-';
+[i+1,r.nome,r.societa,r.n,pr].forEach(function(v){var td=r2.insertCell();td.textContent=v});
+});
+}
+function fillSp(sel,cur){
+sel.textContent='';
+Object.keys(SP).forEach(function(k){
+var o=document.createElement('option');o.value=k;o.textContent=k+' - '+SP[k];
+if(k===cur)o.selected=true;sel.appendChild(o);
+});
+}
+function draw(){
+fillSp($('m-sp'));fillSp($('a-sp'));
+var ma=$('m-atl');ma.textContent='';
+st.atleti.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=a.pin+' - '+a.nome;ma.appendChild(o)});
+var qa=$('q-atl');qa.textContent='';
+st.atleti.forEach(function(a){
+var div=document.createElement('div');div.className='row';
+var sp=document.createElement('span');sp.textContent='PIN '+a.pin+' - '+a.nome+' ('+a.societa+')';
+var bt=document.createElement('button');bt.className='bd';bt.textContent='X';bt.onclick=function(){delAtl(a.id)};
+div.append(sp,bt);qa.appendChild(div);
+});
+var att=st.catture.filter(function(c){return c.stato==='in_attesa'});
+$('cnt').textContent=att.length;
+var qf=$('q-foto');qf.textContent='';
+if(!att.length)qf.textContent='Nessuna foto in attesa.';
+att.forEach(function(c){
+var a=st.atleti.find(function(x){return String(x.id)===String(c.atleta_id)})||{nome:'?',pin:'?'};
+var box=document.createElement('div');box.className='ph';
+var tit=document.createElement('div');tit.textContent=a.nome+' (PIN '+a.pin+')';
+box.appendChild(tit);
+if(c.foto_url){var im=document.createElement('img');im.src=c.foto_url;box.appendChild(im)}
+var sel=document.createElement('select');fillSp(sel,c.specie);
+var inp=document.createElement('input');inp.type='number';inp.step='0.5';inp.placeholder='Cm';
+var b1=document.createElement('button');b1.className='bp';b1.textContent='Convalida';b1.onclick=function(){valF(c.id,sel.value,inp.value)};
+var b2=document.createElement('button');b2.className='bd';b2.textContent='Rifiuta';b2.onclick=function(){rifF(c.id)};
+box.append(sel,inp,b1,b2);qf.appendChild(box);
+});
+var qv=$('q-val');qv.textContent='';
+st.catture.filter(function(c){return c.stato==='validata'}).slice(0,12).forEach(function(c){
+var a=st.atleti.find(function(x){return String(x.id)===String(c.atleta_id)})||{nome:'?'};
+var div=document.createElement('div');div.className='row';
+var sp=document.createElement('span');sp.textContent=a.nome+': '+c.specie+' '+c.cm+' cm ('+pt(c.cm)+' pt)';
+var bt=document.createElement('button');bt.className='bd';bt.textContent='X';bt.onclick=function(){delC(c.id)};
+div.append(sp,bt);qv.appendChild(div);
+});
+var d=rows();
+function best(fn){return d.slice().sort(function(a,b){return fn(b)-fn(a)})[0]}
+var p1=best(function(x){return x.n}),p2=best(function(x){return x.mx}),p3=best(function(x){return x.tr}),p4=best(function(x){return x.se});
+$('w-n').textContent=p1&&p1.n?p1.nome+' ('+p1.n+')':'-';
+$('w-b').textContent=p2&&p2.mx?p2.nome+' ('+p2.mx+' cm)':'-';
+$('w-t').textContent=p3&&p3.tr?p3.nome+' ('+p3.tr+' cm)':'-';
+$('w-s').textContent=p4&&p4.se?p4.nome+' ('+p4.se+' cm)':'-';
+}
+async function addMan(e){
+e.preventDefault();
+var row={atleta_id:$('m-atl').value,specie:$('m-sp').value,cm:Number($('m-cm').value),stato:'validata'};
+if(sbOn()){await req('/rest/v1/catture',{method:'POST',headers:hd({Prefer:'return=representation'}),body:JSON.stringify([row])});await sync()}
+else{st.catture.unshift({id:String(Date.now()),atleta_id:row.atleta_id,specie:row.specie,cm:row.cm,stato:'validata'});sv();draw()}
+$('m-cm').value='';
+}
+async function addAtl(e){
+e.preventDefault();
+var row={pin:$('np').value.trim(),nome:$('nn').value.trim().toUpperCase(),societa:$('ns').value.trim().toUpperCase()};
+if(sbOn()){await req('/rest/v1/atleti',{method:'POST',headers:hd({Prefer:'return=representation'}),body:JSON.stringify([row])});await sync()}
+else{st.atleti.push({id:String(Date.now()),pin:row.pin,nome:row.nome,societa:row.societa});sv();draw()}
+e.target.reset();
+}
+async function delAtl(id){
+if(sbOn()){await req('/rest/v1/atleti?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:hd()});return sync()}
+st.atleti=st.atleti.filter(function(a){return String(a.id)!==String(id)});sv();draw();
+}
+async function valF(id,sp,raw){
+var cm=Number(raw);if(!cm)return alert('Inserisci i cm');
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:hd(),body:JSON.stringify({specie:sp,cm:cm,stato:'validata'})});return sync()}
+var c=st.catture.find(function(x){return String(x.id)===String(id)});if(c){c.specie=sp;c.cm=cm;c.stato='validata'}sv();draw();
+}
+async function rifF(id){
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:hd(),body:JSON.stringify({stato:'rifiutata'})});return sync()}
+var c=st.catture.find(function(x){return String(x.id)===String(id)});if(c)c.stato='rifiutata';sv();draw();
+}
+async function delC(id){
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:hd()});return sync()}
+st.catture=st.catture.filter(function(x){return String(x.id)!==String(id)});sv();draw();
+}
+function saveInfo(){st.info={m:$('im').value,c:$('ic').value,d:$('id').value,s:$('is').value};sv();alert('Salvato')}
+async function sendFoto(){
+var pin=$('a-pin').value.trim(),sp=$('a-sp').value||'M',f=$('a-file').files[0],msg=$('a-msg');
+var a=st.atleti.find(function(x){return String(x.pin)===pin});
+if(!a){msg.textContent='PIN non trovato';return}
+if(!f){msg.textContent='Scatta prima una foto';return}
+msg.textContent='Invio...';
+try{
+if(sbOn()){
+var path=pin+'_'+Date.now()+'.jpg';
+var h={apikey:sbC.key,'Content-Type':f.type||'image/jpeg'};
