@@ -368,6 +368,14 @@ draw = function () {
   if (spAtleta) $('a-sp').value = spAtleta;
 };
 draw();
+  sbC.url = "https://" + "xslxcaeidnzheknaraaq" + ".supabase.co";
+sbC.key = sbC.key.replace(/\s+/g, "");
+localStorage.setItem('surf_sb', JSON.stringify(sbC));
+$('su').value = sbC.url;
+$('sk').value = sbC.key;
+if (tm) clearInterval(tm);
+sync();
+tm = setInterval(sync, 5000);
 
 </script>
 </body>
