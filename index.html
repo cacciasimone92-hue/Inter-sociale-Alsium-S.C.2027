@@ -303,3 +303,172 @@ try{
 if(sbOn()){
 var path=pin+'_'+Date.now()+'.jpg';
 var h={apikey:sbC.key,'Content-Type':f.type||'image/jpeg'};
+<script>
+var SP={N:'Orata',M:'Mormora',G:'Grongo',O:'Ombrina',SU:'Sughero',MI:'Mirro',GR:'Grugnitore',T:'Tracina',B:'Boga',ME:'Menola',S:'Sarago',SA:'Salpa',OC:'Occhiata',SE:'Serra',X:'Spigola',L:'Leccia',SR:'Serpe',R:'Razza'};
+var $=function(i){return document.getElementById(i)};
+var sbC=JSON.parse(localStorage.getItem('surf_sb')||'{"url":"","key":""}');
+var st=JSON.parse(localStorage.getItem('surf_app')||'null')||{info:{m:'Intersociale Alsium',c:'Fregene',d:'2027-01-01',s:'Alsium SC'},atleti:[{id:'1',pin:'1001',nome:'ROSSI MARIO',societa:'ALSIUM'},{id:'2',pin:'1002',nome:'BIANCHI LUCA',societa:'ALSIUM'}],catture:[]};
+var tm=null;
+function sv(){try{localStorage.setItem('surf_app',JSON.stringify(st))}catch(e){}}
+function pt(cm){return Math.round(Number(cm))+1}
+function hd(x){var h={apikey:sbC.key,'Content-Type':'application/json'};if(sbC.key.indexOf('eyJ')===0)h.Authorization='Bearer '+sbC.key;if(x)for(var k in x)h[k]=x[k];return h}
+function sbOn(){return Boolean(sbC.url&&sbC.key)}
+async function req(p,o){var r=await fetch(sbC.url+p,o);if(!r.ok)throw new Error(r.status+' '+await r.text());return r.status===204?null:r.json()}
+async function sync(){
+if(!sbOn())return;
+try{
+var a=await req('/rest/v1/atleti?select=*&order=pin.asc',{headers:hd()});
+var c=await req('/rest/v1/catture?select=*&order=created_at.desc',{headers:hd()});
+st.atleti=a;st.catture=c;sv();draw();
+$('cs').textContent='Connesso';$('cs').className='bg ok';$('ce').textContent='';
+}catch(e){$('cs').textContent='Errore';$('cs').className='bg er';$('ce').textContent=e.message}
+}
+function saveSB(){
+var u=$('su').value.trim().replace(/\/$/,''),k=$('sk').value.trim();
+if(!u||!k)return alert('Inserisci URL e chiave');
+sbC={url:u,key:k};localStorage.setItem('surf_sb',JSON.stringify(sbC));
+sync();if(tm)clearInterval(tm);tm=setInterval(sync,5000);
+}
+function offSB(){sbC={url:'',key:''};localStorage.removeItem('surf_sb');if(tm)clearInterval(tm);$('cs').textContent='Locale';$('cs').className='bg';$('ce').textContent=''}
+function go(k){
+document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on')});
+$('t-'+k).classList.add('on');
+document.querySelectorAll('nav button').forEach(function(e){e.classList.remove('on')});
+$('b-'+k).classList.add('on');
+if(k==='c')cls('f');
+if(k==='p')prn();
+}
+function rows(){
+var v=st.catture.filter(function(c){return c.stato==='validata'});
+return st.atleti.map(function(a){
+var m=v.filter(function(c){return String(c.atleta_id)===String(a.id)});
+var mx=m.reduce(function(x,c){return Math.max(x,Number(c.cm))},0);
+var tr=m.filter(function(c){return c.specie==='T'}).reduce(function(s,c){return s+Number(c.cm)},0);
+var se=m.filter(function(c){return c.specie==='SE'}).reduce(function(x,c){return Math.max(x,Number(c.cm))},0);
+var pu=m.reduce(function(s,c){return s+pt(c.cm)},0);
+return {id:a.id,pin:a.pin,nome:a.nome,societa:a.societa,m:m,n:m.length,pu:pu,mx:mx,tr:tr,se:se};
+});
+}
+function fillTbl(el,heads,list){
+el.textContent='';
+var tbl=document.createElement('table');
+if(heads){var hr=tbl.createTHead().insertRow();heads.forEach(function(t){var th=document.createElement('th');th.textContent=t;hr.appendChild(th)})}
+var bd=tbl.createTBody();
+list.forEach(function(vals){var tr=bd.insertRow();vals.forEach(function(v){var td=tr.insertCell();td.textContent=v})});
+el.appendChild(tbl);
+}
+function cls(k){
+document.querySelectorAll('.bt').forEach(function(e){e.classList.remove('on')});
+var b=$('s-'+k);if(b)b.classList.add('on');
+var d=rows();
+if(k==='f')d.sort(function(a,b){return b.pu-a.pu||b.n-a.n});
+if(k==='n')d.sort(function(a,b){return b.n-a.n||b.pu-a.pu});
+if(k==='b')d.sort(function(a,b){return b.mx-a.mx});
+if(k==='t')d.sort(function(a,b){return b.tr-a.tr});
+if(k==='s')d.sort(function(a,b){return b.se-a.se});
+fillTbl($('box-c'),['#','Atleta','Societa','Prede','Punti','Max'],d.map(function(r,i){return [i+1,r.nome,r.societa,r.n,r.pu,r.mx?r.mx+' cm':'-']}));
+}
+function prn(){
+$('hdr').textContent=st.info.m+' - '+st.info.c+' - '+st.info.d+' - '+st.info.s;
+var d=rows().sort(function(a,b){return b.pu-a.pu||b.n-a.n});
+var t1=$('tp-1'),t2=$('tp-2');t1.textContent='';t2.textContent='';
+d.forEach(function(r,i){
+var r1=t1.insertRow();
+[i+1,r.nome,r.societa,r.n,r.pu,r.n?i+1:d.length].forEach(function(v){var td=r1.insertCell();td.textContent=v});
+var r2=t2.insertRow();
+var pr=r.m.map(function(c){return c.specie+' '+c.cm}).join(', ')||'-';
+[i+1,r.nome,r.societa,r.n,pr].forEach(function(v){var td=r2.insertCell();td.textContent=v});
+});
+}
+function fillSp(sel,cur){
+sel.textContent='';
+Object.keys(SP).forEach(function(k){
+var o=document.createElement('option');o.value=k;o.textContent=k+' - '+SP[k];
+if(k===cur)o.selected=true;sel.appendChild(o);
+});
+}
+function draw(){
+fillSp($('m-sp'));fillSp($('a-sp'));
+var ma=$('m-atl');ma.textContent='';
+st.atleti.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=a.pin+' - '+a.nome;ma.appendChild(o)});
+var qa=$('q-atl');qa.textContent='';
+st.atleti.forEach(function(a){
+var div=document.createElement('div');div.className='row';
+var sp=document.createElement('span');sp.textContent='PIN '+a.pin+' - '+a.nome+' ('+a.societa+')';
+var bt=document.createElement('button');bt.className='bd';bt.textContent='X';bt.onclick=function(){delAtl(a.id)};
+div.append(sp,bt);qa.appendChild(div);
+});
+var att=st.catture.filter(function(c){return c.stato==='in_attesa'});
+$('cnt').textContent=att.length;
+var qf=$('q-foto');qf.textContent='';
+if(!att.length)qf.textContent='Nessuna foto in attesa.';
+att.forEach(function(c){
+var a=st.atleti.find(function(x){return String(x.id)===String(c.atleta_id)})||{nome:'?',pin:'?'};
+var box=document.createElement('div');box.className='ph';
+var tit=document.createElement('div');tit.textContent=a.nome+' (PIN '+a.pin+')';
+box.appendChild(tit);
+if(c.foto_url){var im=document.createElement('img');im.src=c.foto_url;box.appendChild(im)}
+var sel=document.createElement('select');fillSp(sel,c.specie);
+var inp=document.createElement('input');inp.type='number';inp.step='0.5';inp.placeholder='Cm';
+var b1=document.createElement('button');b1.className='bp';b1.textContent='Convalida';b1.onclick=function(){valF(c.id,sel.value,inp.value)};
+var b2=document.createElement('button');b2.className='bd';b2.textContent='Rifiuta';b2.onclick=function(){rifF(c.id)};
+box.append(sel,inp,b1,b2);qf.appendChild(box);
+});
+var qv=$('q-val');qv.textContent='';
+st.catture.filter(function(c){return c.stato==='validata'}).slice(0,12).forEach(function(c){
+var a=st.atleti.find(function(x){return String(x.id)===String(c.atleta_id)})||{nome:'?'};
+var div=document.createElement('div');div.className='row';
+var sp=document.createElement('span');sp.textContent=a.nome+': '+c.specie+' '+c.cm+' cm ('+pt(c.cm)+' pt)';
+var bt=document.createElement('button');bt.className='bd';bt.textContent='X';bt.onclick=function(){delC(c.id)};
+div.append(sp,bt);qv.appendChild(div);
+});
+var d=rows();
+function best(fn){return d.slice().sort(function(a,b){return fn(b)-fn(a)})[0]}
+var p1=best(function(x){return x.n}),p2=best(function(x){return x.mx}),p3=best(function(x){return x.tr}),p4=best(function(x){return x.se});
+$('w-n').textContent=p1&&p1.n?p1.nome+' ('+p1.n+')':'-';
+$('w-b').textContent=p2&&p2.mx?p2.nome+' ('+p2.mx+' cm)':'-';
+$('w-t').textContent=p3&&p3.tr?p3.nome+' ('+p3.tr+' cm)':'-';
+$('w-s').textContent=p4&&p4.se?p4.nome+' ('+p4.se+' cm)':'-';
+}
+async function addMan(e){
+e.preventDefault();
+var row={atleta_id:$('m-atl').value,specie:$('m-sp').value,cm:Number($('m-cm').value),stato:'validata'};
+if(sbOn()){await req('/rest/v1/catture',{method:'POST',headers:hd({Prefer:'return=representation'}),body:JSON.stringify([row])});await sync()}
+else{st.catture.unshift({id:String(Date.now()),atleta_id:row.atleta_id,specie:row.specie,cm:row.cm,stato:'validata'});sv();draw()}
+$('m-cm').value='';
+}
+async function addAtl(e){
+e.preventDefault();
+var row={pin:$('np').value.trim(),nome:$('nn').value.trim().toUpperCase(),societa:$('ns').value.trim().toUpperCase()};
+if(sbOn()){await req('/rest/v1/atleti',{method:'POST',headers:hd({Prefer:'return=representation'}),body:JSON.stringify([row])});await sync()}
+else{st.atleti.push({id:String(Date.now()),pin:row.pin,nome:row.nome,societa:row.societa});sv();draw()}
+e.target.reset();
+}
+async function delAtl(id){
+if(sbOn()){await req('/rest/v1/atleti?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:hd()});return sync()}
+st.atleti=st.atleti.filter(function(a){return String(a.id)!==String(id)});sv();draw();
+}
+async function valF(id,sp,raw){
+var cm=Number(raw);if(!cm)return alert('Inserisci i cm');
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:hd(),body:JSON.stringify({specie:sp,cm:cm,stato:'validata'})});return sync()}
+var c=st.catture.find(function(x){return String(x.id)===String(id)});if(c){c.specie=sp;c.cm=cm;c.stato='validata'}sv();draw();
+}
+async function rifF(id){
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:hd(),body:JSON.stringify({stato:'rifiutata'})});return sync()}
+var c=st.catture.find(function(x){return String(x.id)===String(id)});if(c)c.stato='rifiutata';sv();draw();
+}
+async function delC(id){
+if(sbOn()){await req('/rest/v1/catture?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:hd()});return sync()}
+st.catture=st.catture.filter(function(x){return String(x.id)!==String(id)});sv();draw();
+}
+function saveInfo(){st.info={m:$('im').value,c:$('ic').value,d:$('id').value,s:$('is').value};sv();alert('Salvato')}
+async function sendFoto(){
+var pin=$('a-pin').value.trim(),sp=$('a-sp').value||'M',f=$('a-file').files[0],msg=$('a-msg');
+var a=st.atleti.find(function(x){return String(x.pin)===pin});
+if(!a){msg.textContent='PIN non trovato';return}
+if(!f){msg.textContent='Scatta prima una foto';return}
+msg.textContent='Invio...';
+try{
+if(sbOn()){
+var path=pin+'_'+Date.now()+'.jpg';
+var h={apikey:sbC.key,'Content-Type':f.type||'image/jpeg'};
